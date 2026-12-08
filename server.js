@@ -4,6 +4,13 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
+// Local settings: a .env file next to server.js (never uploaded; see .env.example). Hosting settings always win.
+try {
+  for (const line of fs.readFileSync(path.join(__dirname, '.env'), 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
+    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
+  }
+} catch (e) { }
 const { connect } = require('./db');
 
 const PORT = process.env.PORT || 3000;
@@ -544,5 +551,5 @@ app.use((err, req, res, next) => {
     console.log('Admin account ready for', ae);
   } else console.log('No admin yet: set ADMIN_EMAIL and ADMIN_PASSWORD (8+ characters) and restart.');
   console.log(payOn() ? `Razorpay payments on (${RZ_ID.startsWith('rzp_test_') ? 'test' : 'live'} mode)${RZ_HOOK ? ' with webhook' : ', webhook secret missing'}` : 'Razorpay payments off: set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.');
-  app.listen(PORT, () => console.log(`Jyotish site running on port ${PORT} using ${db.kind}`));
+  app.listen(PORT, () => console.log(`Jyotish site running on port ${PORT} using ${db.kind}${PROD ? '' : ` → open http://localhost:${PORT}`}`));
 })().catch(e => { console.error(e.message); process.exit(1); });

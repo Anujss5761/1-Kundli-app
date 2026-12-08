@@ -17,11 +17,19 @@ Everything below can be done from an Android phone in Chrome. It takes about 20 
 3. On the project dashboard, tap **Connect** and copy the **connection string**. It starts with `postgresql://`.
 4. Paste it somewhere safe, like a note to yourself. You need it in Step 3. Treat it like a password.
 
-## Step 2: Upload the files to GitHub
-1. Extract this zip in your phone's Files app.
-2. On **github.com**, create a new repository named `jyotish-site`. Private is fine.
-3. Tap **Add file**, then **Upload files**, and select **all the files** from the extracted folder. If you can't see the button, switch Chrome to "Desktop site" in the ⋮ menu.
-4. Tap **Commit changes**.
+## Step 2: Put the files on GitHub (with VS Code)
+Keep the folders exactly as they are in the zip: `public/css`, `public/js` and the files next to `server.js`.
+1. On **github.com**, create a new **empty** repository named `jyotish-site` (Private is fine). Don't add a README.
+2. Extract the zip, open the `jyotish-website` folder in VS Code, open **Terminal** and run one line at a time:
+   ```
+   git init
+   git add .
+   git commit -m "Jyotish website"
+   git branch -M main
+   git remote add origin https://github.com/YOUR-USERNAME/jyotish-site.git
+   git push -u origin main
+   ```
+3. On GitHub you should see `server.js`, `package.json`, `render.yaml` and a `public` folder containing `css` and `js`.
 
 ## Step 3: Put the website online (Render)
 1. Open **render.com** and sign up with your **GitHub** account. Allow it to see your `jyotish-site` repository.
@@ -102,10 +110,10 @@ Open each page afterwards. Anything highlighted in yellow is still missing. Read
 - **Personal data:** the site stores names, emails, birth details and phone numbers. Add a privacy policy page saying what you collect and why, and only use the data to run the site. India's DPDP Act applies to this kind of data.
 - **Security built in:** passwords are hashed with bcrypt. Logins use secure http-only cookies, and login attempts are rate-limited. Every API route checks the user's role, and phone numbers are shared only after an astrologer accepts.
 
-## Running on a computer (optional)
-Install Node.js 20 or newer, then in this folder run:
-```
-npm install
-ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=yourpassword npm start
-```
-Open http://localhost:3000. Without `DATABASE_URL` it stores data in a local `data.sqlite` file.
+## Running on your own computer (optional)
+The pages only work through the website server. Opening `index.html` directly, or with VS Code's Live Server, shows a yellow message instead.
+1. Install **Node.js 20 or newer** from nodejs.org.
+2. In the project folder, copy `.env.example` to a new file named `.env` and set `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+3. In VS Code's terminal run `npm install` once, then `npm start`.
+4. Open **http://localhost:3000**. Press Ctrl+C in the terminal to stop it.
+Without `DATABASE_URL` in `.env`, your computer uses a local file database (`data.sqlite`), which is fine for trying things out. The `.env` file and database are never uploaded to GitHub.
